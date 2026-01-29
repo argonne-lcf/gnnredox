@@ -57,7 +57,8 @@ python -m ipykernel install --user --name=customname --display-name aBeautifulNa
 Once all the data files are generated in the `./Data` folder, you can run the jupyter notebooks for data analysis and the notebooks in the `Model_training` folder to train the models
 
 ## Authors
- - Fakhrul Hassan Bhuiyan [@fbhuiyan2](https://github.com/fbhuiyan2)
+ - Fakhrul Hasan Bhuiyan [@fbhuiyan2](https://github.com/fbhuiyan2)
+ - Hassan Harp [@hassanharb92](https://github.com/hassanharb92)
  - Alvaro Vazquez Mayagoitia [@alvarovm](https://github.com/alvarovm) alvaro::at:anl.gov
 
 Copyright (c) 2025 Fakhrul Hassan Bhuiyan, Argonne UChicago LLC.
