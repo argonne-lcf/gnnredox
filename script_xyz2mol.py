@@ -120,38 +120,38 @@ if __name__ == '__main__':
         #if row.csd_code not in ['ATUPEN', 'URIWUQ']:
         #    continue
         start_time = time.perf_counter()  # high-resolution timer
-        if idx:
-            retry_attempts = 4
-            print(f"{idx}/{len(df)} {row['csd_code']}")
-            with mp.Pool(processes=1) as pool:
-                for attempt in range(retry_attempts):
-                    print(f"Attempt {attempt+1}:")
-                    time.sleep(0.2)
-                    result = pool.apply_async(process_row, (row,))
-                    try:
-                        # Attempt to get the result with a timeout of 3 seconds
-                        code, mol, smiles = result.get(timeout=5)
-                        if mol:
-                            # for debug purposes
-                            '''mol_2d = Chem.Mol(mol)  # Make a copy to keep 3D data intact
-                            AllChem.Compute2DCoords(mol_2d)  # Generate 2D coordinates
-                            image = Draw.MolToImage(mol_2d, size=(500, 500))
-                            image.show()'''
-                            atoms = row['atoms_obj']
-                            mols.append(mol)
-                            y = float(tmqm_redox_df[target][np.where(tmqm_redox_df['csd_code']==code)[0][0]])
-                            data.append({'csd_code': code, 'mol': mol, 'smiles': smiles, 'atoms': atoms, 'y': y})
 
-                            
-                            elapsed_time = time.perf_counter() - start_time
-                            print('Elapsed time:', elapsed_time, 'seconds\n')
-                            break
-                    except mp.TimeoutError:
+        retry_attempts = 4
+        print(f"{idx}/{len(df)} {row['csd_code']}")
+        with mp.Pool(processes=1) as pool:
+            for attempt in range(retry_attempts):
+                print(f"Attempt {attempt+1}:")
+                time.sleep(0.2)
+                result = pool.apply_async(process_row, (row,))
+                try:
+                    # Attempt to get the result with a timeout of 3 seconds
+                    code, mol, smiles = result.get(timeout=5)
+                    if mol:
+                        # for debug purposes
+                        '''mol_2d = Chem.Mol(mol)  # Make a copy to keep 3D data intact
+                        AllChem.Compute2DCoords(mol_2d)  # Generate 2D coordinates
+                        image = Draw.MolToImage(mol_2d, size=(500, 500))
+                        image.show()'''
+                        atoms = row['atoms_obj']
+                        mols.append(mol)
+                        y = float(tmqm_redox_df[target][np.where(tmqm_redox_df['csd_code']==code)[0][0]])
+                        data.append({'csd_code': code, 'mol': mol, 'smiles': smiles, 'atoms': atoms, 'y': y})
+
+                        
                         elapsed_time = time.perf_counter() - start_time
-                        print(f"Timeout when processing row {idx} (Elapsed time: {elapsed_time:.2f} seconds)\n")
-                        if attempt == retry_attempts - 1:
-                            no_mol_idxs.append(idx)
-                            print("--- No mol generated ---\n")
+                        print('Elapsed time:', elapsed_time, 'seconds\n')
+                        break
+                except mp.TimeoutError:
+                    elapsed_time = time.perf_counter() - start_time
+                    print(f"Timeout when processing row {idx} (Elapsed time: {elapsed_time:.2f} seconds)\n")
+                    if attempt == retry_attempts - 1:
+                        no_mol_idxs.append(idx)
+                        print("--- No mol generated ---\n")
                 
         #if idx > 2:
         #    break
